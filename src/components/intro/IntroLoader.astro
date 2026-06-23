@@ -1,0 +1,220 @@
+---
+// Intro animata "prima visita per sessione".
+// L'AS si disegna come un metro da falegname che striscia/si srotola (stroke draw
+// + slide), poi sotto compare il nome come un timbro impresso. Overlay full-viewport
+// sopra #site-reveal (definito in BaseLayout).
+---
+<div
+  id="intro-loader"
+  role="status"
+  aria-live="polite"
+  aria-label="Caricamento sito"
+  class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-10 bg-bg"
+  style="width:100vw;height:100dvh;min-height:100vh"
+>
+  <!-- Blueprint grid a tutto schermo (carta tecnica edge-to-edge) -->
+  <div
+    id="blueprint-grid"
+    class="pointer-events-none absolute inset-0 opacity-0"
+    style="z-index:0"
+    aria-hidden="true"
+  >
+    <svg width="100%" height="100%" fill="none">
+      <defs>
+        <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0 H0 V40" fill="none" stroke="#1A1814" stroke-width="0.5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#bp-grid)" />
+    </svg>
+  </div>
+
+  <!-- Meta tecnica (title-block in alto a sinistra) -->
+  <div
+    id="blueprint-meta"
+    class="pointer-events-none absolute left-6 top-6 font-mono text-2xs leading-relaxed tracking-wider text-fg opacity-0 md:left-10 md:top-10"
+    style="z-index:0"
+    aria-hidden="true"
+  >
+    A-01<br />0/240
+  </div>
+
+  <!-- Logo "AS" reale (importato dal sito). Si rivela con un wipe sinistra→destra
+       (il metro che striscia/si srotola). -->
+  <div id="logo-as" class="relative z-10 w-56 md:w-[300px]">
+    <div id="logo-wipe" style="clip-path:inset(0 var(--wipe,100%) 0 0)">
+      <img src="/logo-as.svg" alt="Andrea Saba Architetto" class="block w-full" />
+    </div>
+    <!-- micro-flash terra all'aggancio -->
+    <span
+      id="flash-circle"
+      class="pointer-events-none absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0"
+      style="background:var(--color-accent)"
+      aria-hidden="true"
+    ></span>
+  </div>
+
+  <!-- Testo timbro -->
+  <div id="stamp-text" class="relative z-20 text-center opacity-0">
+    <div id="stamp-word" class="font-body text-4xl font-black md:text-6xl" style="letter-spacing:-0.01em">
+      andreasaba
+    </div>
+    <div class="mt-2 font-body text-sm uppercase tracking-widest md:text-base">architetto</div>
+
+    <!-- Noise overlay (inchiostro che si asciuga) -->
+    <div id="stamp-noise" class="pointer-events-none absolute inset-0 opacity-0 mix-blend-multiply" aria-hidden="true">
+      <svg width="100%" height="100%">
+        <filter id="intro-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0.10 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0.6 0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#intro-noise)" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Skip -->
+  <button
+    id="intro-skip"
+    aria-label="Salta animazione di apertura"
+    class="fixed bottom-6 right-6 z-[101] text-2xs font-bold uppercase tracking-widest text-fg opacity-50 transition-opacity hover:opacity-100"
+  >
+    Skip →
+  </button>
+</div>
+
+<!-- Failsafe + anti-flash (sincrono durante il parsing). -->
+<script is:inline>
+  (function () {
+    try {
+      var done = sessionStorage.getItem("intro-played");
+      var el = document.getElementById("intro-loader");
+      if (done && el) {
+        el.style.display = "none";
+        return;
+      }
+    } catch (e) {}
+    setTimeout(function () {
+      var l = document.getElementById("intro-loader");
+      if (!l) return;
+      l.remove();
+      document.body.style.overflow = "";
+      var r = document.getElementById("site-reveal");
+      if (r) r.style.clipPath = "none";
+      try {
+        sessionStorage.setItem("intro-played", "true");
+      } catch (e) {}
+    }, 4000);
+  })();
+</script>
+
+<script>
+  import gsap from "gsap";
+
+  const loader = document.getElementById("intro-loader");
+  const reveal = document.getElementById("site-reveal");
+
+  if (loader && sessionStorage.getItem("intro-played")) {
+    loader.remove();
+  } else if (loader) {
+    const skip = document.getElementById("intro-skip");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let tl: gsap.core.Timeline | null = null;
+    let cleaned = false;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") doSkip();
+    };
+
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      try {
+        sessionStorage.setItem("intro-played", "true");
+      } catch (e) {}
+      document.body.style.overflow = "";
+      if (reveal) reveal.style.clipPath = "none";
+      document.removeEventListener("keydown", onKey);
+      skip?.removeEventListener("click", doSkip);
+      tl?.kill();
+      loader.remove();
+    };
+
+    function doSkip() {
+      tl?.kill();
+      if (reveal) gsap.set(reveal, { clipPath: "none" });
+      gsap.to(loader, { opacity: 0, duration: 0.2, onComplete: cleanup });
+    }
+
+    document.body.style.overflow = "hidden";
+    skip?.addEventListener("click", doSkip);
+    document.addEventListener("keydown", onKey);
+
+    const build = () => {
+      // Reduced-motion: versione essenziale (logo statico + testo).
+      if (reduced) {
+        gsap.set("#logo-wipe", { "--wipe": "0%" });
+        tl = gsap.timeline({ onComplete: cleanup });
+        tl.to("#logo-as", { opacity: 1, duration: 0.4 }, 0)
+          .to("#stamp-text", { opacity: 1, duration: 0.4 }, 0.2)
+          .to(loader, { opacity: 0, duration: 0.3 }, 0.8)
+          .fromTo(
+            reveal,
+            { clipPath: "inset(100% 0 0 0)" },
+            { clipPath: "inset(0 0 0 0)", duration: 0.3 },
+            0.8
+          );
+        return;
+      }
+
+      gsap.set("#logo-wipe", { "--wipe": "100%" }); // logo nascosto a sinistra
+      gsap.set("#logo-as", { x: -50, opacity: 1 });
+
+      const IND = "expo.out"; // ≈ cubic-bezier(0.16,1,0.3,1) — firma motion
+
+      tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: cleanup });
+
+      // Atto 1+2 — il metro striscia: il logo si rivela sinistra→destra mentre scivola
+      tl.to("#logo-as", { x: 0, duration: 1.2, ease: IND }, 0.1)
+        .to("#logo-wipe", { "--wipe": "0%", duration: 1.2, ease: IND }, 0.1);
+
+      // Blueprint compare durante il disegno
+      tl.to("#blueprint-grid", { opacity: 0.05, duration: 0.6 }, 0.6)
+        .to("#blueprint-meta", { opacity: 0.3, duration: 0.2 }, 1.0);
+
+      // Aggancio: micro-flash terra quando il metro completa
+      tl.to("#flash-circle", { opacity: 0.3, duration: 0.2, yoyo: true, repeat: 1 }, 1.25);
+
+      // Atto 3 — il timbro (pausa ~120ms dopo l'aggancio → start ~1.6).
+      // fromTo perché #stamp-text parte con classe opacity-0 (anti-FOUC):
+      // un semplice .from tornerebbe a 0. Qui termina visibile (opacity 1).
+      tl.fromTo("#stamp-text",
+        { scale: 1.15, rotation: -1.5, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)", transformOrigin: "center" },
+        1.6)
+        .from("#stamp-word", { letterSpacing: "0.3em", duration: 0.6, ease: "back.out(1.7)" }, 1.6)
+        .fromTo("#stamp-noise", { opacity: 0.15 }, { opacity: 0, duration: 0.25 }, 1.7);
+
+      // Atto 4 — exit + reveal home (foglio che si solleva dall'alto)
+      tl.to("#blueprint-grid", { opacity: 0, duration: 0.3 }, 2.1)
+        .to(loader, { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 2.1)
+        .fromTo(
+          reveal,
+          { clipPath: "inset(100% 0 0 0)" },
+          { clipPath: "inset(0 0 0 0)", duration: 0.4, ease: "power4.inOut" },
+          2.1
+        );
+    };
+
+    try {
+      if ("requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(build, { timeout: 200 });
+      } else {
+        build();
+      }
+    } catch (e) {
+      cleanup();
+    }
+  }
+</script>

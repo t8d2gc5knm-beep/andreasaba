@@ -1,0 +1,32 @@
+---
+import { site } from "../../data/site";
+
+const items = [...site.areas, "Nord Sardegna"];
+// One sequence; rendered twice for a seamless -50% loop.
+const styleFor = (i: number) => {
+  const m = i % 3;
+  if (m === 1) return "stroke-text";
+  if (m === 2) return "font-display italic font-normal";
+  return "font-black";
+};
+---
+<div
+  class="relative left-1/2 right-1/2 -mx-[50vw] w-screen overflow-hidden border-y border-border bg-bg-alt"
+  style="height:120px"
+  aria-label={`Aree servite: ${site.areas.join(", ")}`}
+>
+  <div class="as-marquee-track absolute inset-0 flex items-center whitespace-nowrap" style="--marquee-duration:34s">
+    {Array.from({ length: 2 }).map(() => (
+      <div class="flex shrink-0 items-center gap-10 px-5" aria-hidden="true">
+        {items.map((city, i) => (
+          <>
+            <span class={`text-6xl leading-none tracking-tight md:text-7xl ${styleFor(i)}`}>{city}</span>
+            <svg class="h-5 w-5 shrink-0 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0l2.4 7.6L22 6.9l-6 4.9 2.3 7.6L12 15.6 5.7 19.4 8 11.8 2 6.9l7.6.7z" />
+            </svg>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

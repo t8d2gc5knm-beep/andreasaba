@@ -1,0 +1,54 @@
+/* Motion primitives — keyframes are prefixed `as-` to avoid Tailwind v4
+   reserved-keyframe collisions (spin/ping/pulse/bounce). */
+
+@keyframes as-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes as-pulse-ring {
+  0%        { transform: scale(1);   opacity: 0.6; }
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Scroll-reveal default (progressively enhanced by GSAP; CSS is the fallback) */
+@keyframes as-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.as-marquee-track {
+  animation: as-marquee var(--marquee-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+.as-pulse-ring {
+  animation: as-pulse-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Reveal wrapper: hidden by default, shown when [data-revealed] is set
+   (IntersectionObserver) OR when JS is unavailable (.no-js fallback). */
+.as-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s var(--ease-industrial, ease),
+    transform 0.9s var(--ease-industrial, ease);
+}
+.as-reveal[data-revealed] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .as-marquee-track { animation: none !important; }
+  .as-reveal { opacity: 1 !important; transform: none !important; }
+}

@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import type { Project } from "../../data/projects";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+<a
+  href={`/progetti/${project.slug}`}
+  class="group block"
+  data-type={project.type}
+  data-year={project.year}
+>
+  <div class="relative aspect-[4/3] overflow-hidden bg-bg-alt">
+    <Image
+      src={project.cover}
+      alt={project.alt}
+      class="h-full w-full object-cover grayscale transition-all duration-[600ms] ease-industrial group-hover:scale-[1.03] group-hover:grayscale-0"
+      widths={[400, 700]}
+      sizes="(min-width: 1024px) 30vw, 90vw"
+      loading="lazy"
+    />
+    <span class="absolute inset-0 bg-accent opacity-0 mix-blend-multiply transition-opacity duration-[400ms] group-hover:opacity-15"></span>
+  </div>
+  <div class="mt-4 flex items-start justify-between gap-4">
+    <div>
+      <h3 class="inline-block origin-left text-2xl font-bold tracking-tight transition-all duration-300 group-hover:scale-[1.03]">
+        {project.title}
+      </h3>
+      <p class="mt-1 text-2xs font-bold uppercase tracking-widest text-fg-muted">
+        {project.city} · {project.year}
+      </p>
+    </div>
+    <span class="mt-1 text-xl transition-transform duration-[400ms] ease-industrial group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true">↗</span>
+  </div>
+</a>

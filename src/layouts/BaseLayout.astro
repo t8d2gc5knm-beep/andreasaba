@@ -1,0 +1,160 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+import NoiseOverlay from "../components/layout/NoiseOverlay.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import WhatsAppFAB from "../components/floating/WhatsAppFAB.astro";
+import IntroLoader from "../components/intro/IntroLoader.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** override canonical path; defaults to current URL */
+  image?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  image = "/og/default.jpg",
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title
+  ? `${title} — ${site.name} ${site.brandSuffix}`
+  : `${site.name} ${site.brandSuffix} — Progettazione e Ristrutturazioni · Sassari`;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const ogImage = new URL(image, Astro.site ?? Astro.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ArchitectAndDesigner",
+  name: `${site.name} ${site.brandSuffix}`,
+  description: site.description,
+  url: canonical,
+  telephone: site.phoneRaw,
+  email: site.email,
+  vatID: site.vat,
+  founder: { "@type": "Person", name: site.founder.name, jobTitle: site.founder.title },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.province,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
+  areaServed: site.areas,
+  sameAs: Object.values(site.social),
+};
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content={`${site.name} ${site.brandSuffix}`} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+  </head>
+
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-fg focus:px-4 focus:py-2 focus:text-fg-inverse">
+      Salta al contenuto
+    </a>
+
+    <IntroLoader />
+
+    <NoiseOverlay />
+
+    <div id="site-reveal" class="relative z-10">
+      <Header />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    <WhatsAppFAB />
+
+    <script>
+      // Lenis smooth scroll (high-inertia). Disattivato su touch (interferisce
+      // con lo scroll nativo/momentum del mobile) e con reduced-motion.
+      import Lenis from "lenis";
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      let lenis: Lenis | null = null;
+      if (!reduce && !isTouch) {
+        lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+        const raf = (time: number) => {
+          lenis!.raf(time);
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      }
+
+      // Smooth-scroll for in-page anchor links (nav + footer), offset for the
+      // 80px sticky header. Cross-page "/#id" links navigate normally, then the
+      // hash is honoured on load below.
+      const HEADER_OFFSET = -96;
+      const scrollToId = (id: string) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        if (lenis) lenis.scrollTo(el, { offset: HEADER_OFFSET });
+        else el.scrollIntoView({ behavior: "smooth" });
+        return true;
+      };
+
+      document.addEventListener("click", (e) => {
+        const link = (e.target as HTMLElement).closest('a[href*="#"]');
+        if (!link) return;
+        const url = new URL((link as HTMLAnchorElement).href, location.href);
+        if (url.pathname !== location.pathname || !url.hash) return;
+        if (scrollToId(url.hash.slice(1))) {
+          e.preventDefault();
+          history.pushState(null, "", url.hash);
+        }
+      });
+
+      // Honour an incoming hash (e.g. arriving from another page on /#progetti).
+      if (location.hash) {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => scrollToId(location.hash.slice(1)))
+        );
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>

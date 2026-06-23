@@ -1,0 +1,91 @@
+---
+import { footerNav } from "../../data/nav";
+import { site } from "../../data/site";
+import StatusPulse from "../ui/StatusPulse.astro";
+
+const year = 2026;
+---
+<footer id="contatti" class="relative scroll-mt-0 overflow-hidden bg-bg-dark text-fg-inverse">
+  <!-- Decorative giant background wordmark (dentro la larghezza, non tagliato) -->
+  <div
+    class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none whitespace-nowrap text-center font-black leading-none tracking-tight"
+    style="font-size:13vw; opacity:0.05;"
+    aria-hidden="true"
+  >
+    ANDREA SABA
+  </div>
+
+  <div class="container-site relative z-10 pb-8 pt-32">
+    <!-- A. Contact mega link -->
+    <a
+      href="/contatti"
+      class="group inline-flex items-end gap-4 text-4xl font-bold leading-tight md:text-6xl"
+    >
+      <span class="footer-megalink">Parliamo del tuo progetto</span>
+      <span
+        class="text-3xl transition-transform duration-[400ms] ease-industrial group-hover:translate-x-2"
+        aria-hidden="true">→</span>
+    </a>
+
+    <!-- B. Grid info -->
+    <div class="mt-24 grid grid-cols-2 gap-x-8 gap-y-12 border-t border-[rgb(247_245_240_/_0.15)] pt-16 lg:grid-cols-4">
+      {footerNav.map((group) => (
+        <div>
+          <h2 class="mb-5 text-2xs font-bold uppercase tracking-widest text-fg-subtle">
+            {group.heading}
+          </h2>
+          <ul class="space-y-3">
+            {group.items.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-base text-fg-inverse/85 transition-colors hover:text-accent"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <!-- Contatti column -->
+      <div>
+        <h2 class="mb-5 text-2xs font-bold uppercase tracking-widest text-fg-subtle">
+          Contatti
+        </h2>
+        <ul class="space-y-3 text-base text-fg-inverse/85">
+          <li><a href={`tel:${site.phoneRaw}`} class="hover:text-accent">{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`} class="hover:text-accent break-all">{site.email}</a></li>
+          <li><a href={site.whatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-accent">WhatsApp</a></li>
+          <li class="pt-2 text-fg-subtle">{site.address.street}</li>
+          <li class="text-fg-subtle">{site.address.city} · {site.address.province} · {site.address.country}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- D. Bottom row -->
+    <div class="mt-20 flex flex-col gap-4 border-t border-[rgb(247_245_240_/_0.15)] pt-8 text-2xs uppercase tracking-widest text-fg-subtle md:flex-row md:items-center md:justify-between">
+      <StatusPulse label="System operational" variant="success" />
+      <p class="order-last md:order-none">
+        © {year} {site.legalName} · P.I. {site.vat}
+      </p>
+      <div class="flex gap-6">
+        <a href={site.legal.privacyUrl} target="_blank" rel="noopener noreferrer" class="hover:text-accent">Privacy</a>
+        <a href={site.legal.cookieUrl} class="hover:text-accent">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-megalink {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 0.5s var(--ease-industrial);
+    padding-bottom: 4px;
+  }
+  .group:hover .footer-megalink { background-size: 100% 1px; }
+</style>

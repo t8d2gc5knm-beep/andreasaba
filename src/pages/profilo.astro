@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Eyebrow from "../components/ui/Eyebrow.astro";
+import ButtonBlock from "../components/ui/ButtonBlock.astro";
+import Reveal from "../components/ui/Reveal.astro";
+import { founder, team } from "../data/team";
+import { site } from "../data/site";
+
+const bio = [
+  "Sono Andrea Saba, architetto. Mi trovo a Sassari ma opero in tutto il Nord Sardegna. Ho conseguito la Laurea magistrale in Architettura nel 2012 presso la Facoltà di Architettura di Alghero, dopo esperienze all'estero a Madrid (2009) e Lisbona (2011).",
+  "Ho iniziato il mio percorso a fianco di Sebastiano Gaias dello Studio Gaias, tra Macomer e Cagliari. Dopo un paio d'anni di tirocinio e una grande crescita professionale, ho aperto a Sassari lo studio Andrea Saba Architetto.",
+  "Aiutare le persone a realizzare la casa dei propri sogni è la mia missione. La passione per l'architettura, l'interior design e le relazioni umane mi ha portato a dedicarmi alla realizzazione di progetti di costruzione e ristrutturazione chiavi in mano di immobili residenziali.",
+  "Da più di 10 anni aiuto le persone a progettare le loro case o a rimetterle a nuovo, con la strategia migliore sia a livello estetico che economico, con l'aiuto di imprese di fiducia strutturate e collaudate.",
+];
+---
+<BaseLayout
+  title="Profilo"
+  description="Andrea Saba, architetto a Sassari. Oltre 10 anni di esperienza in ristrutturazioni e progettazione chiavi in mano nel Nord Sardegna."
+>
+  <!-- Hero with photo -->
+  <section class="container-site pt-12 md:pt-20">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+      <div class="relative aspect-[4/5] overflow-hidden bg-bg-alt">
+        <Image
+          src={founder.photo}
+          alt={`${founder.name}, architetto`}
+          class="h-full w-full object-cover grayscale"
+          widths={[400, 700]}
+          sizes="(min-width: 1024px) 40vw, 90vw"
+          loading="eager"
+        />
+      </div>
+      <div>
+        <Eyebrow class="text-accent">Il fondatore</Eyebrow>
+        <h1 class="mt-4 text-5xl font-black leading-[0.95] tracking-[-0.03em] md:text-7xl">
+          Andrea Saba
+        </h1>
+        <p class="mt-4 text-lg text-fg-muted">{founder.role}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote -->
+  <section class="container-content pt-16 md:pt-24">
+    <blockquote class="mx-auto max-w-3xl text-center font-display text-3xl font-normal italic leading-snug md:text-4xl">
+      “L'essere umano può creare tutto ciò che riesce a immaginare”
+    </blockquote>
+    <p class="mt-5 text-center text-2xs font-bold uppercase tracking-widest text-fg-muted">— Napoleon Hill</p>
+  </section>
+
+  <!-- Bio -->
+  <section class="container-content py-16 md:py-24">
+    <div class="mx-auto max-w-prose space-y-6 text-lg leading-relaxed text-fg/90">
+      {bio.map((p) => <p>{p}</p>)}
+    </div>
+    <div class="mx-auto mt-10 max-w-prose">
+      <ButtonBlock href={site.whatsapp} label="Scrivimi" external />
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section id="team" class="scroll-mt-24 border-t border-border bg-bg-alt">
+    <div class="container-site py-16 md:py-24">
+      <Eyebrow class="text-fg-muted">Il team</Eyebrow>
+      <h2 class="mt-4 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
+        Talenti diversi, una visione comune.
+      </h2>
+      <div class="mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-fg-muted">
+        <p>
+          Crediamo nel valore del lavoro di squadra. Per questo collaboriamo con
+          professionisti selezionati, con cui abbiamo un rapporto di fiducia e una
+          collaborazione consolidata da anni.
+        </p>
+        <p>
+          La forza di un grande team nasce dall'unione di talenti diversi in un'unica
+          entità: come in un'orchestra, strumenti differenti creano una sinfonia di
+          armonia e assonanza.
+        </p>
+      </div>
+      <blockquote class="mt-8 max-w-2xl border-l-2 border-accent pl-6 font-display text-xl italic text-fg/80">
+        “Il lavoro di squadra è la capacità di lavorare insieme verso una visione comune.”
+        <cite class="mt-2 block not-italic text-2xs font-bold uppercase tracking-widest text-fg-muted">— Andrew Carnegie</cite>
+      </blockquote>
+      <div class="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {team.map((m) => {
+          const initials = m.name
+            .split(" ")
+            .map((w) => w[0])
+            .join("")
+            .slice(0, 2);
+          return (
+            <Reveal>
+              <div class="group">
+                <div class="relative aspect-[3/4] overflow-hidden border border-border bg-bg-alt">
+                  <!-- Placeholder: iniziali (su touch nascoste, vedi <style>) -->
+                  <span data-team-initials class="absolute inset-0 flex items-center justify-center transition-opacity duration-[400ms] ease-industrial group-hover:opacity-0">
+                    <span class="stroke-text text-6xl font-black">{initials}</span>
+                  </span>
+                  <!-- Foto: appare in hover; su touch sempre visibile -->
+                  <Image
+                    src={m.photo}
+                    alt={`${m.name}, ${m.role}`}
+                    data-team-photo
+                    class="absolute inset-0 h-full w-full object-cover grayscale opacity-0 transition-opacity duration-[500ms] ease-industrial group-hover:opacity-100"
+                    widths={[300, 500]}
+                    sizes="(min-width: 1024px) 22vw, 45vw"
+                    loading="lazy"
+                  />
+                </div>
+                <h3 class="mt-4 inline-block origin-left text-xl font-bold tracking-tight transition-all group-hover:scale-[1.03]">{m.name}</h3>
+                <p class="mt-1 text-2xs font-bold uppercase tracking-widest text-fg-muted">{m.role}</p>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Su touch (niente hover) la foto del team è sempre visibile, niente iniziali */
+  @media (hover: none), (pointer: coarse) {
+    [data-team-photo] { opacity: 1 !important; }
+    [data-team-initials] { opacity: 0 !important; }
+  }
+</style>

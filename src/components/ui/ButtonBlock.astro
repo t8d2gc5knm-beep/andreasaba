@@ -1,0 +1,54 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  variant?: "default" | "inverse";
+  size?: "sm" | "md" | "lg";
+  class?: string;
+  full?: boolean;
+  external?: boolean;
+}
+const {
+  href,
+  label,
+  variant = "default",
+  size = "md",
+  class: cls = "",
+  full = false,
+  external = false,
+} = Astro.props;
+
+const base =
+  "group inline-flex items-center border font-black uppercase tracking-wide transition-colors duration-[400ms] ease-industrial";
+const sizes = {
+  sm: "px-6 py-3.5 text-sm",
+  md: "px-9 py-6 text-xl",
+  lg: "px-10 py-7 text-2xl",
+};
+// Full-width buttons push the arrow to the far edge; inline buttons keep the
+// arrow snug next to the label (gap), so they don't look stretched.
+const gapInline = size === "lg" ? "gap-5" : size === "sm" ? "gap-3" : "gap-4";
+const layout = full ? "w-full justify-between gap-8" : `justify-center ${gapInline}`;
+const variants = {
+  default:
+    "border-fg text-fg hover:bg-fg hover:text-fg-inverse",
+  inverse:
+    "border-fg-inverse text-fg-inverse hover:bg-fg-inverse hover:text-fg",
+};
+const rel = external ? "noopener noreferrer" : undefined;
+const target = external ? "_blank" : undefined;
+---
+<a
+  href={href}
+  target={target}
+  rel={rel}
+  class={`${base} ${sizes[size]} ${layout} ${variants[variant]} ${cls}`}
+>
+  <span>{label}</span>
+  <span
+    class:list={[
+      "inline-block transition-transform duration-[400ms] ease-industrial group-hover:rotate-45",
+      size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-2xl",
+    ]}
+    aria-hidden="true">↗</span>
+</a>

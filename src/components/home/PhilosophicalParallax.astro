@@ -1,0 +1,78 @@
+---
+import { values, manifesto } from "../../data/values";
+import Eyebrow from "../ui/Eyebrow.astro";
+import Reveal from "../ui/Reveal.astro";
+---
+<section
+  id="studio"
+  class="relative scroll-mt-0 overflow-hidden bg-bg-dark text-fg-inverse"
+  aria-labelledby="filosofia-heading"
+>
+  <!-- Background massive parallax text -->
+  <div
+    class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-8 text-center font-black leading-none"
+    style="opacity:0.06"
+    aria-hidden="true"
+    data-parallax
+  >
+    <span class="text-8xl md:text-10xl">ENTUSIASMO · INTEGRITÀ</span>
+    <span class="text-8xl md:text-10xl">PARTECIPAZIONE · TRASPARENZA</span>
+  </div>
+
+  <div class="container-content relative z-10 py-32 md:py-48">
+    <Eyebrow rules class="mb-12 text-fg-subtle">La nostra filosofia · 04 principi</Eyebrow>
+
+    <h2
+      id="filosofia-heading"
+      class="mx-auto max-w-[18ch] text-center font-display text-4xl font-normal italic leading-tight tracking-tight md:text-6xl"
+    >
+      {manifesto}
+    </h2>
+
+    <div class="mt-24 grid gap-px border border-[rgb(247_245_240_/_0.15)] md:grid-cols-2">
+      {values.map((v) => (
+        <Reveal class="border border-[rgb(247_245_240_/_0.15)] p-8 md:p-12">
+          <div class="flex items-baseline gap-5">
+            <span class="stroke-text-inverse text-5xl font-black md:text-6xl">{v.index}</span>
+            <h3 class="text-2xl font-bold uppercase tracking-wide">{v.title}</h3>
+          </div>
+          <p class="mt-6 text-base leading-relaxed text-fg-inverse/80">{v.body}</p>
+          <p class="mt-6 border-t border-[rgb(247_245_240_/_0.15)] pt-4 font-display text-sm italic text-fg-subtle">
+            “{v.quote}” — {v.author}
+          </p>
+        </Reveal>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Lightweight parallax: drift the giant background text against scroll.
+  // Disattivato su touch (poco utile su schermo piccolo + costo prestazionale)
+  // e con reduced-motion.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const el = document.querySelector<HTMLElement>("[data-parallax]");
+  if (el && !reduce && !isTouch) {
+    let ticking = false;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // progress -1 (below) .. 1 (above) as the section passes the viewport
+      const progress = (vh - rect.top) / (vh + rect.height) - 0.5;
+      el.style.transform = `translateY(${progress * 30}%)`;
+      ticking = false;
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+    update();
+  }
+</script>

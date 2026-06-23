@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import ProjectCard from "../../components/project/ProjectCard.astro";
+import { projects } from "../../data/projects";
+
+const types = ["Tutti", ...Array.from(new Set(projects.map((p) => p.type)))];
+const years = "2018—2025";
+---
+<BaseLayout
+  title="Progetti"
+  description="Ristrutturazioni, nuove costruzioni e interior design in tutto il Nord Sardegna. Il portfolio dello studio Andrea Saba Architetto."
+>
+  <PageHero
+    eyebrow="Portfolio"
+    title="Progetti"
+    lead="Ristrutturazioni chiavi in mano, nuove costruzioni e interior design tra Sassari, Alghero e il Nord Sardegna."
+    meta={`[${projects.length} progetti · ${years}]`}
+  />
+
+  <section class="container-site py-12 md:py-16">
+    <!-- Filters -->
+    <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filtra per tipologia">
+      {types.map((t, i) => (
+        <button
+          type="button"
+          class="filter-chip border border-border px-4 py-2 text-2xs font-bold uppercase tracking-widest transition-colors duration-200 ease-industrial hover:border-fg data-[active=true]:border-fg data-[active=true]:bg-fg data-[active=true]:text-fg-inverse"
+          data-filter={t}
+          data-active={i === 0 ? "true" : "false"}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+
+    <!-- Grid -->
+    <div id="project-grid" class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+
+    <p id="empty-state" class="hidden py-16 text-center text-fg-muted">
+      Nessun progetto in questa categoria.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>(".filter-chip");
+  const cards = document.querySelectorAll<HTMLElement>("#project-grid > a");
+  const empty = document.getElementById("empty-state");
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const filter = chip.dataset.filter;
+      chips.forEach((c) => (c.dataset.active = String(c === chip)));
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = filter === "Tutti" || card.dataset.type === filter;
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
+      });
+      empty?.classList.toggle("hidden", visible > 0);
+    });
+  });
+</script>

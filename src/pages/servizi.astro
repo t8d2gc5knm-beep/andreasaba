@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Eyebrow from "../components/ui/Eyebrow.astro";
+import ButtonBlock from "../components/ui/ButtonBlock.astro";
+import Reveal from "../components/ui/Reveal.astro";
+import { services, processSteps } from "../data/services";
+
+// Testo esteso per servizio (asciugato dal sito legacy)
+const detail: Record<string, string[]> = {
+  consulenze: [
+    "Tramite un primo sopralluogo con consulenza gratuita ti diamo le prime indicazioni su ciò che vorresti realizzare, in base alle tue esigenze. Una chiacchierata informale per capire le richieste e individuare le soluzioni migliori.",
+    "Se stai acquistando casa, raccogliamo la documentazione tramite accesso agli atti in Comune, per verificare la regolarità urbanistica dell'immobile ed evitare sorprese — perché la conformità catastale da sola non basta.",
+  ],
+  progettazione: [
+    "All'affidamento dell'incarico procediamo con un primo rilievo di massima e una planimetria, per definire le lavorazioni necessarie e un capitolato chiaro.",
+    "È l'elemento fondamentale per ottenere preventivi precisi ed evitare sorprese in corso d'opera: un approccio preliminare con un calcolo accurato delle lavorazioni a misura. Per iniziare col piede giusto.",
+  ],
+  "consulenza-economica": [
+    "Collaboriamo da oltre 10 anni con imprese edili strutturate, di cui abbiamo constatato affidabilità, serietà e competenza. Con il computo metrico alla mano organizziamo i sopralluoghi con più imprese per ottenere preventivi confrontabili.",
+    "Così puoi scegliere l'impresa più adatta in base al budget e all'impressione personale, delegando a noi il compito di contattarle e fissare gli appuntamenti: un unico interlocutore per tutto il processo.",
+  ],
+  "direzione-lavori": [
+    "Realizziamo un progetto su misura che seguiamo passo dopo passo fino alla realizzazione finale. Avere al proprio fianco un professionista nelle scelte progettuali è fondamentale per la corretta riuscita della ristrutturazione.",
+    "Seguiamo l'impresa in tutte le fasi del cantiere con una direzione lavori costante, fino alla consegna delle chiavi.",
+  ],
+};
+---
+<BaseLayout
+  title="Servizi"
+  description="Dalla consulenza immobiliare alla direzione lavori: il servizio chiavi in mano dello studio Andrea Saba Architetto."
+>
+  <PageHero
+    eyebrow="Cosa posso fare per te"
+    title="Servizi"
+    lead="Seguiamo passo dopo passo ogni progetto: dal sopralluogo con consulenza gratuita fino alla consegna delle chiavi."
+  />
+
+  <!-- Process timeline -->
+  <section class="border-b border-border bg-bg-alt">
+    <div class="container-site py-12 md:py-16">
+      <Eyebrow class="text-fg-muted">Il processo</Eyebrow>
+      <ol class="mt-8 grid grid-cols-2 gap-px border border-border md:grid-cols-5">
+        {processSteps.map((step, i) => (
+          <li class="bg-bg-alt p-6">
+            <span class="font-mono text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
+            <p class="mt-3 text-lg font-bold tracking-tight">{step}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Services detail -->
+  <section class="container-site py-8 md:py-12">
+    {services.map((s, i) => (
+      <Reveal>
+        <article id={s.id} class="scroll-mt-24 grid gap-6 border-b border-border py-12 md:grid-cols-[auto_1fr] md:gap-16 md:py-16">
+          <span class="stroke-text text-6xl font-black md:text-8xl">{s.index}</span>
+          <div class="max-w-2xl">
+            <h2 class="text-3xl font-bold tracking-tight md:text-4xl">{s.title}</h2>
+            <div class="mt-6 space-y-5 text-lg leading-relaxed text-fg/90">
+              {detail[s.id].map((p) => <p>{p}</p>)}
+            </div>
+          </div>
+        </article>
+      </Reveal>
+    ))}
+  </section>
+
+  <section class="container-site pb-20 pt-4">
+    <ButtonBlock href="/contatti" label="Richiedi la consulenza gratuita" full />
+  </section>
+</BaseLayout>

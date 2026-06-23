@@ -1,0 +1,12 @@
+/* Self-hosted fonts via Fontsource.
+   Inter (variable, body/UI) · Playfair Display (display, regular + italic) ·
+   JetBrains Mono (technical readouts). */
+
+@import "@fontsource-variable/inter";
+
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/playfair-display/700.css";
+
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";

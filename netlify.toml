@@ -1,0 +1,16 @@
+# Deploy Netlify — sito statico Astro (SSG, nessun adapter necessario).
+# Netlify rileva pnpm dal pnpm-lock.yaml e usa pnpm install.
+# I build scripts (sharp, esbuild) sono autorizzati in pnpm-workspace.yaml.
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Cache degli asset ottimizzati (immutabili, hash nel nome)
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 210 140" xmlns="http://www.w3.org/2000/svg">
+  <title>Andrea Saba Architetto</title>
+  <!-- Monogramma "AS": A = picco netto, S = curva geometrica morbida.
+       Un solo path → si disegna come un metro che si srotola. -->
+  <path
+    id="logo-as-path"
+    d="M22 124 L80 20 L138 124 M188 50 C188 36 170 30 152 30 C132 30 120 42 120 58 C120 72 134 78 152 80 C170 82 188 88 188 104 C188 120 168 124 150 124 C132 124 120 118 118 104"
+    stroke="#1A1814"
+    stroke-width="5"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="miter"
+  />
+  <circle id="flash-circle" cx="108" cy="74" r="16" fill="#9E7C5C" opacity="0" />
+</svg>

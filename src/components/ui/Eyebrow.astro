@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+  /** show flanking rules ──── text ──── */
+  rules?: boolean;
+}
+const { class: cls = "", rules = false } = Astro.props;
+---
+{rules ? (
+  <div class={`flex items-center justify-center gap-4 ${cls}`}>
+    <span class="h-px w-10 bg-current opacity-40"></span>
+    <span class="text-2xs font-bold uppercase tracking-widest"><slot /></span>
+    <span class="h-px w-10 bg-current opacity-40"></span>
+  </div>
+) : (
+  <span class={`text-2xs font-bold uppercase tracking-widest ${cls}`}><slot /></span>
+)}

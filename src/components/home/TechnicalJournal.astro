@@ -1,0 +1,47 @@
+---
+import { highlightPosts, posts } from "../../data/blog";
+import Eyebrow from "../ui/Eyebrow.astro";
+import ButtonBlock from "../ui/ButtonBlock.astro";
+---
+<section id="journal" class="container-site scroll-mt-24 py-20 md:py-28" aria-labelledby="journal-heading">
+  <div class="mb-12 flex flex-col gap-6 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <Eyebrow class="text-fg-muted">Technical journal · {String(posts.length).padStart(2, "0")} articoli</Eyebrow>
+      <h2 id="journal-heading" class="mt-3 text-4xl font-bold tracking-tight md:text-5xl">
+        Approfondimenti tecnici
+      </h2>
+      <p class="mt-4 text-lg text-fg-muted">
+        Su acquisto, ristrutturazione e progettazione — senza tecnicismi inutili.
+      </p>
+    </div>
+  </div>
+
+  <ul>
+    {highlightPosts.map((post, i) => (
+      <li>
+        <a
+          href={`/blog/${post.slug}`}
+          class="group grid grid-cols-1 items-center gap-2 border-b border-border py-8 md:grid-cols-[auto_1fr_auto] md:gap-8"
+        >
+          <div class="flex items-center gap-6 font-mono text-2xs uppercase tracking-wider text-fg-muted md:w-40">
+            <span>{String(i + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}</span>
+            <span>[{post.dateLabel}]</span>
+          </div>
+
+          <h3 class="inline-block origin-left text-2xl font-bold leading-snug tracking-tight transition-all duration-[400ms] ease-industrial group-hover:scale-[1.03] group-hover:text-accent md:text-3xl">
+            {post.title}
+          </h3>
+
+          <div class="flex items-center justify-between gap-6 md:justify-end">
+            <span class="text-2xs font-bold uppercase tracking-widest text-fg-muted">{post.category}</span>
+            <span class="text-xl transition-transform duration-[400ms] ease-industrial group-hover:translate-x-1" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mt-10">
+    <ButtonBlock href="/blog" label="Leggi tutti gli articoli" full />
+  </div>
+</section>

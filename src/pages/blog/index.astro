@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import { posts } from "../../data/blog";
+
+const [featured, ...rest] = posts;
+---
+<BaseLayout
+  title="Journal"
+  description="Approfondimenti tecnici su acquisto, ristrutturazione e progettazione, dallo studio Andrea Saba Architetto."
+>
+  <PageHero
+    eyebrow={`Technical journal · ${String(posts.length).padStart(2, "0")} articoli`}
+    title="Journal"
+    lead="Guide e approfondimenti su acquisto, ristrutturazione e progettazione — senza tecnicismi inutili."
+  />
+
+  <!-- Featured -->
+  <section class="container-site py-12 md:py-16">
+    <a href={`/blog/${featured.slug}`} class="group block border-b border-border pb-12">
+      <div class="flex items-center gap-6 font-mono text-2xs uppercase tracking-wider text-fg-muted">
+        <span>In evidenza</span>
+        <span>[{featured.dateLabel}]</span>
+        <span class="text-accent">{featured.category}</span>
+      </div>
+      <h2 class="mt-5 inline-block max-w-4xl origin-left text-3xl font-bold leading-tight tracking-tight transition-all duration-[400ms] ease-industrial group-hover:scale-[1.02] group-hover:text-accent md:text-5xl">
+        {featured.title}
+      </h2>
+      <p class="mt-5 max-w-2xl text-lg text-fg-muted">{featured.excerpt}</p>
+      <span class="mt-6 inline-flex items-center gap-2 text-2xs font-bold uppercase tracking-widest text-accent">
+        Leggi l'articolo <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+      </span>
+    </a>
+
+    <!-- List -->
+    <ul>
+      {rest.map((post, i) => (
+        <li>
+          <a href={`/blog/${post.slug}`} class="group grid grid-cols-1 items-center gap-2 border-b border-border py-8 md:grid-cols-[auto_1fr_auto] md:gap-8">
+            <div class="flex items-center gap-6 font-mono text-2xs uppercase tracking-wider text-fg-muted md:w-40">
+              <span>{String(i + 2).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}</span>
+              <span>[{post.dateLabel}]</span>
+            </div>
+            <h3 class="inline-block origin-left text-2xl font-bold leading-snug tracking-tight transition-all duration-[400ms] ease-industrial group-hover:scale-[1.03] group-hover:text-accent md:text-3xl">
+              {post.title}
+            </h3>
+            <div class="flex items-center justify-between gap-6 md:justify-end">
+              <span class="text-2xs font-bold uppercase tracking-widest text-fg-muted">{post.category}</span>
+              <span class="text-xl transition-transform duration-[400ms] ease-industrial group-hover:translate-x-1" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

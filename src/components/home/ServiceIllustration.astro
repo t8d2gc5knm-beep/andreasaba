@@ -1,0 +1,71 @@
+---
+/**
+ * Illustrazioni line-art originali (monoline) per i 4 servizi.
+ * Stile "disegno tecnico": tratto warm-black + accenti terra, su griglia blueprint.
+ */
+interface Props {
+  id: string;
+  class?: string;
+}
+const { id, class: cls = "" } = Astro.props;
+const fg = "var(--color-fg)";
+const accent = "var(--color-accent)";
+---
+<div class={`relative w-full overflow-hidden bg-accent-soft/40 ${cls}`} style="aspect-ratio:4/3" aria-hidden="true">
+  <svg viewBox="0 0 400 300" class="absolute inset-0 h-full w-full" fill="none"
+    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+
+    {id === "consulenze" && (
+      <g>
+        {/* casa */}
+        <path d="M95 145 L170 80 L245 145" stroke={fg} />
+        <path d="M110 132 V225 H230 V132" stroke={fg} />
+        <path d="M150 225 V180 H190 V225" stroke={fg} />
+        {/* lente d'ingrandimento (sopralluogo) */}
+        <circle cx="250" cy="150" r="46" stroke={accent} />
+        <line x1="284" y1="184" x2="322" y2="222" stroke={accent} stroke-width="6" />
+        <path d="M234 150 H266 M250 134 V166" stroke={accent} stroke-width="1.5" />
+      </g>
+    )}
+
+    {id === "progettazione" && (
+      <g>
+        {/* foglio + pianta */}
+        <rect x="72" y="64" width="180" height="180" stroke={fg} />
+        <path d="M72 150 H252 M150 64 V244" stroke={fg} stroke-width="1.5" />
+        <path d="M110 64 V96 H72 M252 190 H214 V244" stroke={fg} stroke-width="1.5" />
+        {/* compasso */}
+        <circle cx="288" cy="72" r="8" stroke={accent} />
+        <path d="M288 80 L256 238 M288 80 L320 238" stroke={accent} />
+        <path d="M268 168 Q288 150 308 168" stroke={accent} stroke-width="1.5" />
+        <line x1="320" y1="238" x2="312" y2="250" stroke={accent} />
+      </g>
+    )}
+
+    {id === "consulenza-economica" && (
+      <g>
+        {/* documento / preventivo */}
+        <path d="M80 56 H210 L236 82 V250 H80 Z" stroke={fg} />
+        <path d="M210 56 V82 H236" stroke={fg} stroke-width="1.5" />
+        <path d="M100 110 H190 M100 132 H190 M100 154 H160" stroke={fg} stroke-width="1.5" />
+        {/* barre crescenti + euro */}
+        <path d="M120 230 V196 M150 230 V176 M180 230 V152" stroke={accent} stroke-width="6" />
+        <path d="M300 96 a34 34 0 1 0 0 60 M268 116 H316 M268 134 H310" stroke={accent} />
+      </g>
+    )}
+
+    {id === "direzione-lavori" && (
+      <g>
+        {/* edificio in costruzione */}
+        <rect x="80" y="120" width="150" height="130" stroke={fg} />
+        <path d="M80 160 H230 M80 205 H230 M130 120 V250 M180 120 V250" stroke={fg} stroke-width="1.5" />
+        {/* gru */}
+        <path d="M300 250 V60 H180" stroke={accent} />
+        <path d="M300 60 L340 90 M300 90 L335 60" stroke={accent} stroke-width="1.5" />
+        <line x1="210" y1="60" x2="210" y2="92" stroke={accent} />
+        <rect x="198" y="92" width="24" height="16" stroke={accent} stroke-width="1.5" />
+        <path d="M286 250 H314" stroke={accent} />
+      </g>
+    )}
+  </svg>
+</div>

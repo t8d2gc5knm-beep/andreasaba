@@ -1,0 +1,33 @@
+---
+interface Props {
+  label?: string;
+  /** color of dot+ring */
+  variant?: "success" | "accent";
+  /** render the pulsing dot (set false for label-only) */
+  dot?: boolean;
+  class?: string;
+}
+const {
+  label = "ATTIVO",
+  variant = "success",
+  dot = true,
+  class: cls = "",
+} = Astro.props;
+const color =
+  variant === "accent" ? "var(--color-accent)" : "var(--color-success)";
+---
+<span class={`inline-flex items-center gap-2.5 ${cls}`} role="status">
+  {dot && (
+    <span class="relative inline-flex h-1.5 w-1.5" aria-hidden="true">
+      <span
+        class="as-pulse-ring absolute inline-flex h-full w-full rounded-full"
+        style={`background:${color}`}
+      ></span>
+      <span
+        class="relative inline-flex h-1.5 w-1.5 rounded-full"
+        style={`background:${color}`}
+      ></span>
+    </span>
+  )}
+  <span class="text-2xs font-bold uppercase tracking-widest">{label}</span>
+</span>

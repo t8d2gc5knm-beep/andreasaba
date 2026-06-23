@@ -1,0 +1,92 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ButtonBlock from "../../components/ui/ButtonBlock.astro";
+import Eyebrow from "../../components/ui/Eyebrow.astro";
+import { posts } from "../../data/blog";
+import { site } from "../../data/site";
+
+export function getStaticPaths() {
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      related: posts.filter((_, j) => j !== i).slice(0, 3),
+    },
+  }));
+}
+
+const { post, related } = Astro.props;
+---
+<BaseLayout title={post.title} description={post.excerpt}>
+  <article>
+    <!-- Hero -->
+    <header class="container-content pt-12 md:pt-20">
+      <a href="/blog" class="inline-flex items-center gap-2 text-2xs font-bold uppercase tracking-widest text-fg-muted hover:text-accent">
+        <span aria-hidden="true">←</span> Journal
+      </a>
+      <div class="mt-8 flex items-center gap-6 font-mono text-2xs uppercase tracking-wider text-fg-muted">
+        <span class="text-accent">{post.category}</span>
+        <span>[{post.dateLabel}]</span>
+      </div>
+      <h1 class="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.02em] md:text-6xl">
+        {post.title}
+      </h1>
+      <p class="mt-6 text-2xs font-bold uppercase tracking-widest text-fg-muted">
+        di {post.author}
+      </p>
+    </header>
+
+    <!-- Body -->
+    <div class="container-content py-16 md:py-20">
+      <div class="mx-auto max-w-prose">
+        <p class="drop-cap text-xl leading-relaxed text-fg/90">{post.excerpt}</p>
+
+        <div class="mt-10 border-l-2 border-accent bg-accent-soft/40 p-6 text-sm leading-relaxed text-fg-muted">
+          <strong class="font-bold text-fg">Contenuto in migrazione.</strong> Il testo
+          integrale di questo articolo verrà importato dal sito attuale. Nel frattempo,
+          per una consulenza su questo tema puoi contattare direttamente lo studio.
+        </div>
+
+        <div class="mt-10">
+          <ButtonBlock href={site.whatsapp} label="Parlane con lo studio" external />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Related -->
+  {related.length > 0 && (
+    <section class="border-t border-border">
+      <div class="container-site py-16 md:py-20">
+        <Eyebrow class="text-fg-muted">Continua a leggere</Eyebrow>
+        <ul class="mt-8">
+          {related.map((r) => (
+            <li>
+              <a href={`/blog/${r.slug}`} class="group grid grid-cols-1 items-center gap-2 border-b border-border py-6 md:grid-cols-[1fr_auto] md:gap-8">
+                <h3 class="inline-block origin-left text-xl font-bold tracking-tight transition-all group-hover:scale-[1.03] group-hover:text-accent md:text-2xl">
+                  {r.title}
+                </h3>
+                <div class="flex items-center justify-between gap-6 md:justify-end">
+                  <span class="text-2xs font-bold uppercase tracking-widest text-fg-muted">{r.category}</span>
+                  <span class="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .drop-cap::first-letter {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 3.2em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.08em;
+    color: var(--color-accent);
+  }
+</style>

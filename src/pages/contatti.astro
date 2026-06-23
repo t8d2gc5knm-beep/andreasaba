@@ -1,0 +1,146 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Eyebrow from "../components/ui/Eyebrow.astro";
+import { site } from "../data/site";
+
+// TODO: sostituire con l'access key reale di Web3Forms (https://web3forms.com)
+const WEB3FORMS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+
+const methods = [
+  { label: "Chiamami", value: site.phone, href: `tel:${site.phoneRaw}` },
+  { label: "Scrivimi una email", value: site.email, href: `mailto:${site.email}` },
+  { label: "WhatsApp", value: "Scrivici su WhatsApp", href: site.whatsapp, external: true },
+];
+
+const fieldClass =
+  "mt-2 w-full border border-border bg-bg px-4 py-3 text-base text-fg outline-none transition-colors focus:border-fg";
+const labelClass = "text-2xs font-bold uppercase tracking-widest text-fg-muted";
+---
+<BaseLayout
+  title="Contatti"
+  description="Parliamo del tuo progetto. Consulenza gratuita per ristrutturazioni e progettazione nel Nord Sardegna."
+>
+  <PageHero
+    eyebrow="Parliamone"
+    title="Contatti"
+    lead="Raccontaci il tuo progetto: ti rispondiamo entro 24 ore. La prima consulenza è gratuita."
+  />
+
+  <section class="container-site py-12 md:py-20">
+    <div class="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
+      <!-- Left: direct methods -->
+      <div>
+        <Eyebrow class="text-fg-muted">Contatto diretto</Eyebrow>
+        <ul class="mt-8 divide-y divide-border border-y border-border">
+          {methods.map((m) => (
+            <li>
+              <a
+                href={m.href}
+                target={m.external ? "_blank" : undefined}
+                rel={m.external ? "noopener noreferrer" : undefined}
+                class="group flex items-center justify-between gap-4 py-5"
+              >
+                <span>
+                  <span class="block text-2xs font-bold uppercase tracking-widest text-fg-muted">{m.label}</span>
+                  <span class="mt-1 block text-lg font-bold tracking-tight group-hover:text-accent">{m.value}</span>
+                </span>
+                <span class="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-10 font-mono text-2xs uppercase tracking-wider text-fg-muted">
+          <p>{site.address.street}</p>
+          <p class="mt-1">{site.address.city} · {site.address.province} · {site.address.country}</p>
+        </div>
+      </div>
+
+      <!-- Right: form -->
+      <div>
+        <Eyebrow class="text-fg-muted">Invia un messaggio</Eyebrow>
+        <form
+          id="contact-form"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          class="mt-8 space-y-6"
+        >
+          <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+          <input type="hidden" name="subject" value="Nuovo contatto dal sito — Andrea Saba Architetto" />
+          <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label class={labelClass} for="name">Nome e cognome</label>
+              <input class={fieldClass} type="text" id="name" name="name" required autocomplete="name" />
+            </div>
+            <div>
+              <label class={labelClass} for="phone">Telefono</label>
+              <input class={fieldClass} type="tel" id="phone" name="phone" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div>
+            <label class={labelClass} for="email">Email</label>
+            <input class={fieldClass} type="email" id="email" name="email" required autocomplete="email" />
+          </div>
+
+          <div>
+            <label class={labelClass} for="message">Il tuo progetto</label>
+            <textarea class={fieldClass} id="message" name="message" rows="5" required></textarea>
+          </div>
+
+          <label class="flex items-start gap-3 text-sm text-fg-muted">
+            <input type="checkbox" name="gdpr" required class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
+            <span>
+              Ho letto la <a href={site.legal.privacyUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-accent">Privacy Policy</a>
+              e acconsento al trattamento dei dati per essere ricontattato.
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            class="group inline-flex items-center gap-4 border border-fg px-9 py-5 text-lg font-black uppercase tracking-wide transition-colors duration-[400ms] ease-industrial hover:bg-fg hover:text-fg-inverse"
+          >
+            <span>Invia il messaggio</span>
+            <span class="text-2xl transition-transform group-hover:rotate-45" aria-hidden="true">↗</span>
+          </button>
+
+          <p id="form-status" class="hidden font-mono text-2xs uppercase tracking-wider"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  const status = document.getElementById("form-status");
+  if (form && status) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      status.className = "font-mono text-2xs uppercase tracking-wider text-fg-muted";
+      status.textContent = "Invio in corso…";
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" },
+        });
+        const json = await res.json();
+        if (res.ok && json.success) {
+          form.reset();
+          status.className = "font-mono text-2xs uppercase tracking-wider text-[var(--color-success)]";
+          status.textContent = "Richiesta inviata · ti rispondiamo entro 24h";
+        } else {
+          throw new Error(json.message || "Errore");
+        }
+      } catch {
+        status.className = "font-mono text-2xs uppercase tracking-wider text-[var(--color-error)]";
+        status.textContent = "Errore nell'invio. Scrivici su WhatsApp o via email.";
+      }
+    });
+  }
+</script>

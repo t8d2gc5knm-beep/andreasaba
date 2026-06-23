@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import { highlightProjects, projects } from "../../data/projects";
+import Eyebrow from "../ui/Eyebrow.astro";
+import ButtonBlock from "../ui/ButtonBlock.astro";
+
+const rows = highlightProjects;
+const yearsSpan = "2018—2025";
+---
+<section id="progetti" class="container-site scroll-mt-24 py-20 md:py-28" aria-labelledby="progetti-heading">
+  <div class="mb-10 flex items-end justify-between border-b border-border pb-6">
+    <div>
+      <Eyebrow class="text-fg-muted">Selezione · {String(rows.length).padStart(2, "0")}</Eyebrow>
+      <h2 id="progetti-heading" class="mt-3 text-4xl font-bold tracking-tight md:text-5xl">
+        Progetti recenti
+      </h2>
+    </div>
+    <span class="hidden font-mono text-2xs uppercase tracking-wider text-fg-muted sm:block">
+      [{projects.length} progetti · {yearsSpan}]
+    </span>
+  </div>
+
+  <div>
+    {rows.map((p, i) => (
+      <a
+        href={`/progetti/${p.slug}`}
+        class="group relative flex h-[220px] items-center overflow-hidden border-b border-border md:h-[300px]"
+      >
+        <!-- Left content -->
+        <div class="relative z-10 flex-1 pr-4">
+          <span class="font-mono text-sm tracking-widest text-fg-muted">
+            {String(i + 1).padStart(2, "0")} —
+          </span>
+          <h3 class="mt-2 inline-block origin-left text-3xl font-bold tracking-tight transition-all duration-[400ms] ease-industrial group-hover:scale-[1.03] group-hover:text-accent md:text-5xl">
+            {p.title}
+          </h3>
+          <p class="mt-3 text-2xs font-bold uppercase tracking-widest text-fg-muted">
+            {p.city} · {p.year} · {p.type}
+          </p>
+        </div>
+
+        <!-- Right image reveal (su touch è sempre visibile, vedi <style>) -->
+        <div
+          data-reveal-img
+          class="pointer-events-none absolute right-0 top-0 h-full w-[42%] overflow-hidden [clip-path:inset(0_0_0_100%)] transition-[clip-path] duration-[600ms] ease-industrial group-hover:[clip-path:inset(0_0_0_0)]"
+        >
+          <Image
+            src={p.cover}
+            alt={p.alt}
+            class="h-full w-full object-cover grayscale"
+            widths={[400, 700]}
+            sizes="42vw"
+            loading="lazy"
+          />
+          <span class="absolute inset-0 bg-accent opacity-20 mix-blend-multiply"></span>
+        </div>
+
+      </a>
+    ))}
+  </div>
+
+  <div class="mt-10">
+    <ButtonBlock href="/progetti" label="Esplora tutti i progetti" full />
+  </div>
+</section>
+
+<style>
+  /* Sui dispositivi touch (niente hover) l'immagine è sempre visibile */
+  @media (hover: none), (pointer: coarse) {
+    [data-reveal-img] {
+      clip-path: inset(0 0 0 0) !important;
+    }
+  }
+</style>
